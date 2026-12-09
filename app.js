@@ -14,6 +14,8 @@ const profileGates = {
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeExternalUrl(value){try{const url=new URL(String(value||''));return url.protocol==='https:'?url.href:'#';}catch{return '#';}}
+function safeRepoUrl(value){const raw=String(value||'').trim();if(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(raw))return 'https://github.com/'+raw;return safeExternalUrl(raw);}
 function loadState(){
   try{
     const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -37,7 +39,7 @@ function allItems(){
   const live = state.githubRepos.map(r=>({id:projectKey(r.name),name:r.name,domain:r.description||'GitHub repository',repository:r.html_url,gates:gatesFor(r.name),kind:'GitHub repository',updated_at:r.updated_at,private:r.private}));
   const map = new Map(repos.map(x=>[x.name,x]));
   live.forEach(x=>map.set(x.name,{...map.get(x.name),...x}));
-  return [...map.values(),...state.projects.map(p=>({...p,kind:'Application workspace'}))];
+  return [...map.values(),...state.projects.map(p=>({...p,repository:safeRepoUrl(p.repository),kind:'Application workspace'}))];
 }
 function verifiedGates(id){return new Set(state.evidence.filter(e=>e.projectId===id && e.status==='provider-verified').map(e=>e.gate));}
 function score(p){const gates=p.gates||[];if(!gates.length)return 0;const done=verifiedGates(p.id);return Math.round(gates.filter(g=>done.has(g)).length/gates.length*100);}
@@ -50,10 +52,10 @@ function render(){
   const scored=items.filter(x=>(x.gates||[]).length);
   $('#overall').textContent=(scored.length?Math.round(scored.reduce((a,p)=>a+score(p),0)/scored.length):0)+'%';
   $('#attention').textContent=String(state.evidence.filter(e=>e.status!=='provider-verified').length);
-  $('#repoList').innerHTML=items.slice(0,9).map(p=>'<article class="repo-card"><b>'+esc(p.name)+'</b><p>'+esc(p.domain)+'</p><span class="status">● '+esc(status(p).toUpperCase())+'</span><div class="repo-actions"><a href="'+esc(p.repository)+'" target="_blank" rel="noreferrer">Open repository</a><button class="outline small" data-evidence="'+esc(p.id)+'">Add evidence</button></div></article>').join('');
+  $('#repoList').innerHTML=items.slice(0,9).map(p=>'<article class="repo-card"><b>'+esc(p.name)+'</b><p>'+esc(p.domain)+'</p><span class="status">● '+esc(status(p).toUpperCase())+'</span><div class="repo-actions"><a href="'+esc(safeRepoUrl(p.repository))+'" target="_blank" rel="noreferrer">Open repository</a><button class="outline small" data-evidence="'+esc(p.id)+'">Add evidence</button></div></article>').join('');
   const query=($('#filter')?.value||'').toLowerCase();
   $('#allProjects').innerHTML='<table class="project-table"><thead><tr><th>Project / repository</th><th>Type</th><th>Status</th><th>Verified progress</th><th>Actions</th></tr></thead><tbody>'+items.filter(p=>(p.name+' '+p.domain).toLowerCase().includes(query)).map(p=>'<tr><td><b>'+esc(p.name)+'</b><br><a href="'+esc(p.repository)+'" target="_blank" rel="noreferrer">Open source ↗</a></td><td>'+esc(p.kind)+'</td><td><span class="status">'+esc(status(p))+'</span></td><td>'+score(p)+'%</td><td><button class="outline small" data-evidence="'+esc(p.id)+'">Submit evidence</button></td></tr>').join('')+'</tbody></table>';
-  $('#evidenceList').innerHTML=state.evidence.length?'<table class="project-table"><thead><tr><th>Project</th><th>Gate</th><th>Evidence</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead><tbody>'+state.evidence.map(e=>'<tr><td>'+esc(e.projectName)+'</td><td>'+esc(e.gate)+'</td><td><a href="'+(String(e.reference).startsWith('http')?esc(e.reference):'#')+'" target="_blank" rel="noreferrer">'+esc(e.kind)+' · '+esc(e.source)+'</a></td><td><span class="status">'+esc(e.status.toUpperCase())+'</span></td><td>'+new Date(e.submittedAt).toLocaleString()+'</td><td><button class="outline small" data-review="'+esc(e.id)+'">'+(e.reviewedAt?'Reviewed':'Mark reviewed')+'</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">No evidence submitted. Add links to test runs, pull requests, audits or deployments.</div>';
+  $('#evidenceList').innerHTML=state.evidence.length?'<table class="project-table"><thead><tr><th>Project</th><th>Gate</th><th>Evidence</th><th>Status</th><th>Submitted</th><th>Action</th></tr></thead><tbody>'+state.evidence.map(e=>'<tr><td>'+esc(e.projectName)+'</td><td>'+esc(e.gate)+'</td><td><a href="'+esc(safeExternalUrl(e.reference))+'" target="_blank" rel="noreferrer">'+esc(e.kind)+' · '+esc(e.source)+'</a></td><td><span class="status">'+esc(e.status.toUpperCase())+'</span></td><td>'+new Date(e.submittedAt).toLocaleString()+'</td><td><button class="outline small" data-review="'+esc(e.id)+'">'+(e.reviewedAt?'Reviewed':'Mark reviewed')+'</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">No evidence submitted. Add links to test runs, pull requests, audits or deployments.</div>';
   $('#evidenceSummary').textContent=state.evidence.filter(e=>e.reviewedAt).length+' locally reviewed · '+state.evidence.filter(e=>!e.reviewedAt).length+' awaiting review · 0 provider-verified';
   $('#reportsList').innerHTML=apps.length?apps.map(p=>'<article class="report"><b>'+esc(p.name)+'</b><p class="muted">'+esc(status(p))+' · Priority: '+esc(p.priority||'Normal')+'</p><strong>'+score(p)+'% independently verified</strong><div class="bar"><i style="width:'+score(p)+'%"></i></div><p class="muted">Acceptance gates: '+esc((p.gates||[]).join(' · '))+'</p><p class="muted">Submitted evidence: '+state.evidence.filter(e=>e.projectId===p.id).length+' · Local review never counts as independent verification.</p></article>').join(''):'<div class="empty">No application reports yet. Create a project to begin tracking progress.</div>';
   $('#activity').innerHTML=state.activity.length?state.activity.slice(0,8).map(a=>'<div class="activity-row"><span>'+esc(a.message)+'</span><small>'+new Date(a.at).toLocaleString()+'</small></div>').join(''):'<div class="empty">No activity recorded yet.</div>';
