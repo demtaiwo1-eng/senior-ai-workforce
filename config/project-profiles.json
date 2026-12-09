@@ -1,0 +1,112 @@
+{
+  "Stem": {
+    "domain": "audio-production",
+    "gates": [
+      "upload-and-MIME-validation",
+      "six-stem-separation",
+      "aligned-vocal-layer-separation",
+      "timeline-editing",
+      "specific-WAV-downloads",
+      "complete-stem-ZIP",
+      "Supabase-persistence",
+      "Chromium-end-to-end"
+    ]
+  },
+  "stem.github.io": {
+    "domain": "audio-web-client",
+    "gates": [
+      "fresh-landing-session",
+      "upload-flow",
+      "separation-queue",
+      "timeline-and-playback",
+      "download-validation",
+      "mobile-browser-Chromium"
+    ]
+  },
+  "amalaandpalmwinefestival": {
+    "domain": "festival-platform",
+    "gates": [
+      "guest-registration",
+      "vendor-onboarding",
+      "organizer-approvals",
+      "marketplace",
+      "ticketing-and-QR",
+      "wallet-and-receipts",
+      "settlements",
+      "notifications",
+      "role-security"
+    ]
+  },
+  "amalaandpalmwinefestival.github.io": {
+    "domain": "festival-web-client",
+    "gates": [
+      "responsive-landing",
+      "registration-flows",
+      "marketplace-discovery",
+      "ticket-purchase-journey",
+      "mobile-browser-tests"
+    ]
+  },
+  "Winning-game-": {
+    "domain": "booking-marketplace",
+    "gates": [
+      "customer-and-vendor-portals",
+      "planner-workflows",
+      "payment-verification",
+      "booking-state-machine",
+      "notifications",
+      "Android-compatibility"
+    ]
+  },
+  "predictivewinning": {
+    "domain": "sports-model-research",
+    "gates": [
+      "labelled-odds-archive",
+      "chronological-holdouts",
+      "calibration-coverage",
+      "competition-specific-validation",
+      "fresh-price-reconciliation",
+      "selection-level-evidence",
+      "no-relaxed-gates"
+    ]
+  },
+  "electiononline": {
+    "domain": "election-support-platform",
+    "gates": [
+      "role-based-portals",
+      "offline-queue-integrity",
+      "audit-provenance",
+      "security-and-access-controls",
+      "observer-and-legal-workflows",
+      "recovery-and-reconciliation"
+    ]
+  },
+  "electiononline.github.io": {
+    "domain": "election-web-client",
+    "gates": [
+      "responsive-public-pages",
+      "accessibility",
+      "secure-API-integration",
+      "mobile-browser-tests"
+    ]
+  },
+  "sharafadeenalli": {
+    "domain": "analytics-platform",
+    "gates": [
+      "source-backed-metrics",
+      "social-provider-permissions",
+      "relevance-matching",
+      "analytics-validation",
+      "Chromium-tests"
+    ]
+  },
+  "sharafadeenalli.github.io": {
+    "domain": "analytics-web-client",
+    "gates": [
+      "responsive-dashboard",
+      "evidence-backed-visualizations",
+      "API-error-states",
+      "mobile-browser-tests"
+    ]
+  }
+}
