@@ -28,3 +28,4 @@ jobs:
           grep -q 'function syncGithub' app.js
           grep -q 'provider-verified' app.js
           grep -q 'Mark reviewed' app.js
+          node scripts/smoke-test.mjs
